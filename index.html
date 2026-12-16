@@ -480,7 +480,7 @@ body.bloom .finale{ visibility:visible; }
 
 /* ---------- Wide screens: cinematic split, image full-height on the right ---------- */
 @media (min-width:820px) and (min-aspect-ratio:23/20){
-  .finale{ --capH:30px; --stageW:min(calc((var(--vh) - var(--capH)) * 1448 / 1086), calc((100vw - 380px) / .9)); }
+  .finale{ --capH:36px; --stageW:min(calc((var(--vh) - var(--capH)) * 1448 / 1086), calc((100vw - 380px) / .9)); }
   .scene{ min-height:var(--vh); }
   .stage{
     position:fixed; right:0; top:calc(50% - var(--capH) / 2); translate:0 -50%; margin:0; width:var(--stageW); max-width:none;
@@ -497,7 +497,7 @@ body.bloom .finale{ visibility:visible; }
     background:linear-gradient(90deg, rgba(20,12,38,.5), rgba(20,12,38,.25) 70%, rgba(20,12,38,0)); }
   .copy-main{ margin:auto 0; }
   .caption{ position:fixed; right:0; width:var(--stageW); height:var(--capH); padding:0 16px; margin:0;
-    top:calc(50% - var(--capH) / 2 + var(--stageW) * 1086 / 1448 / 2); display:block; line-height:var(--capH); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    top:calc(50% - var(--capH) / 2 + var(--stageW) * 1086 / 1448 / 2); display:grid; place-items:center; line-height:1.35; }
   .copy h1{ font-size:clamp(30px,3.15vw,54px); }
 }
 @media (min-width:820px) and (min-aspect-ratio:23/20) and (max-height:560px){
@@ -737,7 +737,7 @@ body.bloom .finale{ visibility:visible; }
         <div class="fx" id="fx" aria-hidden="true"></div>
       </div>
     </figure>
-    <p class="caption rv" style="--d:1.2s">AI-generated illustration inspired by photographs from the <a href="https://www.sunriseisrael.org.il/" target="_blank" rel="noopener noreferrer">Sunrise Israel website<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+    <p class="caption rv" style="--d:1.2s"><span>AI-generated illustration inspired by photographs featured on the Sunrise Israel page of the <a href="https://www.sunriseassociation.org/sunrise-israel/" target="_blank" rel="noopener noreferrer">Sunrise Association website<span class="sr-only"> (opens in a new tab)</span></a>.</span></p>
 
     <div class="copy">
       <div class="copy-main">
