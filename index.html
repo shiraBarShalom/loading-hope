@@ -458,7 +458,7 @@ body.bloom .finale{ visibility:visible; }
 .tl{ white-space:pre-wrap; overflow-wrap:anywhere; min-height:1.55em; }
 .tl .cmd{ color:#fff; }
 .tl.e404{ color:#ff5f5f; } .tl.e200{ color:#4dff7c; } .tl.wait{ color:#ffe066; }
-.cur{ display:inline-block; width:.6em; height:1.05em; margin-left:2px; vertical-align:-.18em; background:currentColor; animation:blink 1.05s steps(1) infinite; }
+.cur{ animation:blink 1.05s steps(1) infinite; }
 .legal{ margin-top:18px; display:flex; flex-direction:column; align-items:inherit; gap:6px; max-width:580px; font-size:11.5px; line-height:1.55; color:rgba(255,255,255,.66); }
 .legal p{ margin:0; }
 .legal .sysbtn{ margin-top:8px; }
@@ -940,77 +940,90 @@ body.bloom .finale{ visibility:visible; }
      TERMINAL TYPEWRITER (the closing note)
      --------------------------------------------------------------- */
   var PROMPT = 'C:\\LoadingHope> ';
-  var TERM = [
-    { cmd: 'why-me' },
-    { out: '' },
-    { out: 'I came for the sweater, but stayed for the meaning behind it.' },
-    { out: '' },
-    { out: 'So instead of writing a comment, I built this little experience.' },
-    { out: '' },
-    { out: 'If it makes even one more person smile, stop for a moment, or connect with the story behind the sweater, then it was worth it.' },
-    { out: '' },
-    { out: 'And if the sweater ends up in my closet too, I definitely won\u2019t complain. \uD83D\uDC99' },
-    { out: '' },
-    { out: '404: Sweater not found.', cls: 'e404' },
-    { out: '200: Hope found.', cls: 'e200' },
-    { out: '' },
-    { out: 'Waiting for Microsoft\u2019s response...', cls: 'wait' }
+  /* a real CMD session: commands are typed, output appears at once */
+  var SESSION = [
+    { cmd: 'why-me', out: [
+      '',
+      'I came for the sweater, but stayed for the meaning behind it.',
+      '',
+      'So instead of writing a comment, I built this little experience.',
+      '',
+      'If it makes even one more person smile, stop for a moment, or connect with the story behind the sweater, then it was worth it.',
+      '',
+      'And if the sweater ends up in my closet too, I definitely won\u2019t complain. \uD83D\uDC99',
+      ''
+    ], pause: 1700 },
+    { cmd: 'status', out: [
+      { t: '404: Sweater not found.', c: 'e404' },
+      { t: '200: Hope found.', c: 'e200' },
+      ''
+    ], pause: 1000 },
+    { cmd: 'ping microsoft', out: [
+      { t: 'Waiting for Microsoft\u2019s response...', c: 'wait', end: true }
+    ] }
   ];
   var termOut = $('termOut'), cursor = document.createElement('span'), term = { started: false, io: null };
-  cursor.className = 'cur';
+  cursor.className = 'cur'; cursor.textContent = '_';
 
-  function lineEl(parent, l) {
+  function lineEl(parent, cls) {
     var d = document.createElement('div');
-    d.className = 'tl' + (l.cls ? ' ' + l.cls : '');
+    d.className = 'tl' + (cls ? ' ' + cls : '');
     parent.appendChild(d);
     return d;
   }
-  function fillLine(d, l) {
-    if (l.cmd !== undefined) {
-      d.textContent = PROMPT;
-      var c = document.createElement('span'); c.className = 'cmd'; c.textContent = l.cmd; d.appendChild(c);
-    } else d.textContent = l.out;
+  function promptLine(parent, text) {
+    var d = lineEl(parent), c = document.createElement('span');
+    d.textContent = PROMPT; c.className = 'cmd'; c.textContent = text || ''; d.appendChild(c);
+    return c;
+  }
+  function printOutput(parent, out) {
+    var last = null;
+    out.forEach(function (o) {
+      var t = typeof o === 'string' ? o : o.t, d = lineEl(parent, o.c);
+      d.textContent = t; last = { el: d, end: !!o.end };
+    });
+    return last;
+  }
+  function renderAll(parent) {
+    var last;
+    SESSION.forEach(function (b) { promptLine(parent, b.cmd); last = printOutput(parent, b.out); });
+    last.el.appendChild(parent === termOut ? cursor : cursor.cloneNode(true));
   }
   (function buildTermStatic() {
-    var ghost = $('termGhost'), sr = $('termSr');
-    TERM.forEach(function (l) { fillLine(lineEl(ghost, l), l); });
-    ghost.lastChild.appendChild(cursor.cloneNode());
-    sr.textContent = TERM.map(function (l) { return l.cmd !== undefined ? PROMPT + l.cmd : l.out; }).filter(Boolean).join(' \n');
+    renderAll($('termGhost'));
+    var lines = [];
+    SESSION.forEach(function (b) {
+      lines.push(PROMPT + b.cmd);
+      b.out.forEach(function (o) { var t = typeof o === 'string' ? o : o.t; if (t) lines.push(t); });
+    });
+    $('termSr').textContent = lines.join(' \n');
   })();
 
   function resetTerminal() { termOut.innerHTML = ''; term.started = false; }
   function typeTerminal() {
     if (term.started) return;
     term.started = true; termOut.innerHTML = '';
-    if (reduceMotion) {
-      TERM.forEach(function (l) { fillLine(lineEl(termOut, l), l); });
-      termOut.lastChild.appendChild(cursor); return;
-    }
+    if (reduceMotion) { renderAll(termOut); return; }
     var i = 0;
-    function next() {
-      if (i >= TERM.length) return;
-      var l = TERM[i++], d = lineEl(termOut, l);
-      if (l.cmd !== undefined) {
-        d.textContent = PROMPT;
-        var c = document.createElement('span'); c.className = 'cmd'; d.appendChild(c); d.appendChild(cursor);
-        var k = 0;
-        (function key() {
-          if (k < l.cmd.length) { c.textContent += l.cmd.charAt(k++); later(key, 70 + Math.random() * 70); }
-          else later(next, 420);
-        })();
-      } else if (!l.out) {
-        d.appendChild(cursor); later(next, 90);
-      } else {
-        var chars = Array.from(l.out), n = 0;
-        (function type() {
-          n = Math.min(chars.length, n + 2);
-          d.textContent = chars.slice(0, n).join(''); d.appendChild(cursor);
-          if (n < chars.length) later(type, 22);
-          else later(next, l.cls ? 380 : 300);
-        })();
-      }
+    function nextCommand() {
+      var b = SESSION[i++], c = promptLine(termOut, '');
+      c.parentNode.appendChild(cursor);
+      var k = 0;
+      later(function key() {
+        if (k < b.cmd.length) {
+          c.textContent += b.cmd.charAt(k++);
+          later(key, 55 + Math.random() * 85 + (b.cmd.charAt(k - 1) === ' ' ? 60 : 0));
+        } else {
+          later(function enter() {                       /* Enter: output appears at once */
+            cursor.remove();
+            var last = printOutput(termOut, b.out);
+            if (last.end) { last.el.appendChild(cursor); return; }
+            later(nextCommand, b.pause);
+          }, 260);
+        }
+      }, 650);
     }
-    later(next, 350);
+    nextCommand();
   }
   function watchTerminal() {
     var target = $('term');
