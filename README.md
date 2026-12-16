@@ -31,7 +31,7 @@ python -m http.server 8080
 
 ```bash
 gh repo create loading-hope --public --source=. --push
-gh api -X POST repos/{owner}/loading-hope/pages -f build_type=workflow
+gh api -X POST repos/{owner}/loading-hope/pages -f "source[branch]=main" -f "source[path]=/"
 ```
 
-The included workflow (`.github/workflows/pages.yml`) publishes each push to `main`.
+GitHub Pages serves the `main` branch root; each push to `main` republishes the site.
