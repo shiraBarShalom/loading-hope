@@ -1,19 +1,24 @@
 # Loading Hope
 
-*Internet Explorer can wait. Childhood can't.*
+*Internet Explorer took its time. Childhood shouldn't have to.*
 
 An unofficial creative entry for the Microsoft Ugly Sweater competition (Geektime).
-It opens as Internet Explorer 6 on a Windows XP desktop, stalls at 99%, and then
-changes into a bright, colorful world. That world links to
-[Sunrise Israel](https://www.sunriseassociation.org/sunrise-israel/), which runs
-free camps and programs for children living with cancer.
+It opens as Internet Explorer 6 on a Windows XP desktop and stalls at 99%. After that
+comes a sunlit illustration of children in Internet Explorer sweaters. The yellow
+balloon one girl holds slips from her hand, floats up and drifts back. The closing
+note is typed out in a retro `cmd.exe` window.
 
-- One `index.html` file: HTML, CSS, SVG, and plain JavaScript
-- No dependencies, no build step, no external assets
+- `index.html` holds the HTML, CSS, SVG and plain JavaScript. There are no
+  dependencies, no build step and nothing hosted elsewhere.
+- `assets/` holds the illustration (WebP with a JPEG fallback), the balloon cut out
+  of it, a hair-and-hand overlay, and a blurred backdrop.
 - State machine: `LOADING → STUCK → MESSAGE → TRANSFORMATION → COMPLETE`
 - Skip intro (button or `Esc`), Replay, keyboard accessible, `prefers-reduced-motion` aware
-- The site collects no donations or personal data. The button opens Sunrise Israel's
-  official donation page.
+- The button opens Sunrise Israel's official donation page:
+  https://www.sunriseisrael.org.il/todonate
+
+The illustration is AI-generated artwork, not a photograph of a real Sunrise Israel
+or Microsoft event.
 
 ## Run locally
 
@@ -21,8 +26,6 @@ free camps and programs for children living with cancer.
 python -m http.server 8080
 # open http://localhost:8080
 ```
-
-You can also open `index.html` straight from disk.
 
 ## Deploy (GitHub Pages)
 
