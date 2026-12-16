@@ -389,6 +389,12 @@ body.bloom .finale{ visibility:visible; }
 }
 .gold.star{ border-radius:0; background:#ffe590; clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%); }
 
+/* ---------- Image caption ---------- */
+.caption{ position:relative; z-index:2; margin:6px auto 0; padding:0 16px; text-align:center; font:11.5px/1.4 var(--sans); color:rgba(255,255,255,.62); }
+.caption a{ color:rgba(255,255,255,.88); text-decoration:underline; text-decoration-color:rgba(255,255,255,.4); text-underline-offset:2px; }
+.caption a:hover{ color:#fff; text-decoration-color:#fff; }
+.caption a:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+
 /* ---------- Copy ---------- */
 .copy{
   position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; text-align:center;
@@ -474,10 +480,10 @@ body.bloom .finale{ visibility:visible; }
 
 /* ---------- Wide screens: cinematic split, image full-height on the right ---------- */
 @media (min-width:820px) and (min-aspect-ratio:23/20){
-  .finale{ --stageW:min(calc(var(--vh) * 1448 / 1086), calc((100vw - 380px) / .9)); }
+  .finale{ --capH:30px; --stageW:min(calc((var(--vh) - var(--capH)) * 1448 / 1086), calc((100vw - 380px) / .9)); }
   .scene{ min-height:var(--vh); }
   .stage{
-    position:fixed; right:0; top:50%; translate:0 -50%; margin:0; width:var(--stageW); max-width:none;
+    position:fixed; right:0; top:calc(50% - var(--capH) / 2); translate:0 -50%; margin:0; width:var(--stageW); max-width:none;
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 3%,#000 97%,transparent);
     -webkit-mask-composite:source-in;
             mask-image:linear-gradient(90deg,transparent 0,#000 10%),linear-gradient(180deg,transparent 0,#000 3%,#000 97%,transparent);
@@ -490,6 +496,8 @@ body.bloom .finale{ visibility:visible; }
   .copy::before{ content:""; position:absolute; inset:0 -12% 0 0; z-index:-1; pointer-events:none;
     background:linear-gradient(90deg, rgba(20,12,38,.5), rgba(20,12,38,.25) 70%, rgba(20,12,38,0)); }
   .copy-main{ margin:auto 0; }
+  .caption{ position:fixed; right:0; width:var(--stageW); height:var(--capH); padding:0 16px; margin:0;
+    top:calc(50% - var(--capH) / 2 + var(--stageW) * 1086 / 1448 / 2); display:block; line-height:var(--capH); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .copy h1{ font-size:clamp(30px,3.15vw,54px); }
 }
 @media (min-width:820px) and (min-aspect-ratio:23/20) and (max-height:560px){
@@ -729,6 +737,7 @@ body.bloom .finale{ visibility:visible; }
         <div class="fx" id="fx" aria-hidden="true"></div>
       </div>
     </figure>
+    <p class="caption rv" style="--d:1.2s">AI-generated illustration inspired by photographs from the <a href="https://www.sunriseisrael.org.il/" target="_blank" rel="noopener noreferrer">Sunrise Israel website<span class="sr-only"> (opens in a new tab)</span></a>.</p>
 
     <div class="copy">
       <div class="copy-main">
